@@ -198,9 +198,16 @@
 /* Mobile devices (< 768px) */
 @media (max-width: 767px) {
   .az-hero {
-    min-height: clamp(520px, 88svh, 740px);
-    padding: 155px 0 64px;
+    height: 100svh;
+    min-height: 520px;
+    max-height: 100svh;
+    padding: 155px 0 40px;
     align-items: flex-end;
+  }
+
+  .az-hero-slide-img {
+    object-fit: cover !important;
+    object-position: center 25% !important;
   }
 
   .az-hero-shade {
