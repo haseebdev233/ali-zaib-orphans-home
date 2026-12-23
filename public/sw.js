@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'ali-zaib-';
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const HTML_CACHE = `${CACHE_PREFIX}html-${CACHE_VERSION}`;
 const ASSET_CACHE = `${CACHE_PREFIX}assets-${CACHE_VERSION}`;
 
@@ -28,6 +28,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  if (request.headers.has('range') || request.destination === 'video' || request.destination === 'audio') return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
@@ -60,7 +61,7 @@ self.addEventListener('fetch', (event) => {
 
     const updatePromise = fetch(request)
       .then((networkResponse) => {
-        if (networkResponse.ok) {
+        if (networkResponse.ok && networkResponse.status === 200) {
           cache.put(request, networkResponse.clone());
         }
         return networkResponse;
