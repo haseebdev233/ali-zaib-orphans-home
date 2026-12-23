@@ -12,39 +12,58 @@ export default function IntroVideoPopup() {
   const isDonatePage = pathname.replace(/\/$/, '') === '/donate';
   const [isOpen, setIsOpen] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
-  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
-  // Close popup when user navigates to donate page
-  useEffect(() => {
-    if (isDonatePage && isOpen) {
-      setIsOpen(false);
-    }
-  }, [isDonatePage, isOpen]);
-
-  // Attempt autoplay with sound on load; gracefully fall back to muted autoplay if blocked by browser policy
+  // Attempt unmuted autoplay on load; if blocked by browser policy, auto-unmute on first user gesture anywhere
   useEffect(() => {
     if (!isOpen || isDonatePage) return;
     const video = videoRef.current;
     if (!video) return;
 
     let cancelled = false;
+    let gestureAttached = false;
+
+    const unlockAudio = () => {
+      if (cancelled || !video) return;
+      video.muted = false;
+      video.volume = 1;
+      video.play().then(() => {
+        if (!cancelled) setIsMuted(false);
+      }).catch(() => {});
+      detachGestureListeners();
+    };
+
+    const detachGestureListeners = () => {
+      if (!gestureAttached) return;
+      gestureAttached = false;
+      window.removeEventListener('pointerdown', unlockAudio, true);
+      window.removeEventListener('touchstart', unlockAudio, true);
+      window.removeEventListener('keydown', unlockAudio, true);
+    };
+
+    const attachGestureListeners = () => {
+      if (gestureAttached) return;
+      gestureAttached = true;
+      window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+      window.addEventListener('touchstart', unlockAudio, { capture: true, passive: true });
+      window.addEventListener('keydown', unlockAudio, { capture: true });
+    };
 
     const tryAutoplay = async () => {
       try {
         video.muted = false;
-        setIsMuted(false);
+        video.volume = 1;
         await video.play();
-        if (!cancelled) setAutoplayBlocked(false);
+        if (!cancelled) setIsMuted(false);
       } catch {
-        // Browser blocked unmuted autoplay without prior interaction — start muted so video still autoplays
+        // Browser blocked unmuted autoplay before first interaction — start muted and unmute on any gesture
         try {
           video.muted = true;
-          setIsMuted(true);
           await video.play();
-          if (!cancelled) setAutoplayBlocked(true);
+          if (!cancelled) setIsMuted(true);
         } catch {
-          if (!cancelled) setAutoplayBlocked(true);
+          if (!cancelled) setIsMuted(true);
         }
+        if (!cancelled) attachGestureListeners();
       }
     };
 
@@ -52,6 +71,7 @@ export default function IntroVideoPopup() {
 
     return () => {
       cancelled = true;
+      detachGestureListeners();
     };
   }, [isOpen, isDonatePage]);
 
@@ -60,7 +80,9 @@ export default function IntroVideoPopup() {
     if (!isOpen) return;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
-        handleClose();
+        const video = videoRef.current;
+        if (video) video.pause();
+        setIsOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -83,18 +105,16 @@ export default function IntroVideoPopup() {
 
     if (video.paused) {
       video.muted = false;
+      video.volume = 1;
       setIsMuted(false);
-      setAutoplayBlocked(false);
       video.play().catch(() => {});
       return;
     }
 
     const nextMuted = !video.muted;
     video.muted = nextMuted;
+    if (!nextMuted) video.volume = 1;
     setIsMuted(nextMuted);
-    if (!nextMuted) {
-      setAutoplayBlocked(false);
-    }
   }
 
   function handleVideoClick() {
@@ -140,16 +160,15 @@ export default function IntroVideoPopup() {
 
           <button
             type="button"
-            className={`intro-video-sound-btn ${autoplayBlocked || isMuted ? 'is-muted' : ''}`}
+            className={`intro-video-sound-btn ${isMuted ? 'is-muted' : ''}`}
             onClick={handleToggleSound}
             aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-            title={isMuted ? 'Click for Sound' : 'Mute'}
+            title={isMuted ? 'Unmute' : 'Mute'}
           >
             <i
               className={`bi ${isMuted ? 'bi-volume-mute-fill' : 'bi-volume-up-fill'}`}
               aria-hidden="true"
             ></i>
-            {(autoplayBlocked || isMuted) && <span>Tap for Sound</span>}
           </button>
         </div>
 
