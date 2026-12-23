@@ -44,16 +44,16 @@ function TopBar() {
         transition: "transform 0.3s ease",
       }}
     >
-      <div className="container h-100 d-flex flex-column flex-md-row justify-content-between align-items-center">
-        <div className="small d-none d-sm-block">
+      <div className="container h-100 px-2 px-sm-3 d-flex justify-content-between align-items-center gap-2">
+        <div className="small d-none d-lg-block text-nowrap">
           <a
             href="https://wa.me/923219920015"
             target="_blank"
             rel="noopener noreferrer"
             className="text-white text-decoration-none"
             style={{ transition: 'color 0.3s' }}
-            onMouseEnter={(e) => e.target.style.color = '#28a745'}
-            onMouseLeave={(e) => e.target.style.color = 'white'}
+            onMouseEnter={(e) => e.currentTarget.style.color = '#28a745'}
+            onMouseLeave={(e) => e.currentTarget.style.color = 'white'}
           >
             <i className="bi bi-telephone me-2 text-success"></i>
             +92 321 9920015
@@ -63,15 +63,31 @@ function TopBar() {
             href="mailto:pmalizaib@gmail.com"
             className="text-white text-decoration-none"
             style={{ transition: 'color 0.3s' }}
-            onMouseEnter={(e) => e.target.style.color = '#28a745'}
-            onMouseLeave={(e) => e.target.style.color = 'white'}
+            onMouseEnter={(e) => e.currentTarget.style.color = '#28a745'}
+            onMouseLeave={(e) => e.currentTarget.style.color = 'white'}
           >
             <i className="bi bi-envelope me-2 text-success"></i>
             pmalizaib@gmail.com
           </a>
         </div>
 
-        <div className="d-flex gap-2 gap-md-3">
+        <div className="text-nowrap" style={{ textAlign: 'center', fontSize: 'clamp(0.7rem, 2.8vw, 0.875rem)' }}>
+          <span className="text-white-50 me-1" style={{ textAlign: 'center' }}>A project by</span>
+          <a
+            href="https://www.alizaibfoundation.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fw-semibold text-decoration-none"
+            style={{ color: '#20c997', transition: 'opacity 0.2s' }}
+            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
+            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+          >
+            alizaibfoundation.org
+            <i className="bi bi-box-arrow-up-right ms-1" style={{ fontSize: '0.68rem' }} aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div className="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0" style={{ fontSize: 'clamp(0.8rem, 3vw, 1rem)' }}>
           {socialIcons.map((social, index) => (
             <a
               key={index}
@@ -80,8 +96,8 @@ function TopBar() {
               rel="noopener noreferrer"
               className="text-white text-decoration-none"
               style={{ transition: 'color 0.3s' }}
-              onMouseEnter={(e) => e.target.style.color = '#28a745'}
-              onMouseLeave={(e) => e.target.style.color = 'white'}
+              onMouseEnter={(e) => e.currentTarget.style.color = '#28a745'}
+              onMouseLeave={(e) => e.currentTarget.style.color = 'white'}
             >
               <i className={social.icon}></i>
             </a>

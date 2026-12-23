@@ -1,30 +1,80 @@
 import SiteImage from './SiteImage';
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "./Hero.css";
 
-const TRANSITION_MS = 3000;
-const INTERVAL_MS = 2500;
+const INTERVAL_MS = 6000;
+const TEXT_SWAP_MS = 260;
+
+const SLIDE_STORIES = [
+  {
+    tagline: "Caring Orphans, Building Futures.",
+    title: "Your Support Builds a Brighter Future",
+    buttonText: "Donate Now",
+    buttonTo: "/donate",
+    buttonIcon: "bi-heart-fill",
+  },
+  {
+    tagline: "A safe, loving home for every orphan child.",
+    title: "Sponsor a Child's Education & Care",
+    buttonText: "Sponsor an Orphan",
+    buttonTo: "/sponsor-an-orphan",
+    buttonIcon: "bi-person-heart",
+  },
+  {
+    tagline: "Quality schooling, nutritious meals & healthcare.",
+    title: "Together We Bring Hope to Life",
+    buttonText: "Explore Our Services",
+    buttonTo: "/programs",
+    buttonIcon: "bi-grid-fill",
+  },
+  {
+    tagline: "Every contribution transforms a young life.",
+    title: "Be the Reason a Child Smiles Today",
+    buttonText: "Support Our Mission",
+    buttonTo: "/support-us",
+    buttonIcon: "bi-hand-thumbs-up-fill",
+  },
+  {
+    tagline: "Join hands with Ali Zaib Orphan Home.",
+    title: "Become a Volunteer or Ambassador",
+    buttonText: "Join Our Community",
+    buttonTo: "/volunteer",
+    buttonIcon: "bi-people-fill",
+  },
+];
+
+function splitAccentTitle(title = "") {
+  const match = title.match(/^(.*?)(\([^)]+\))(.*)$/);
+  if (match) {
+    return { before: match[1].trim(), accent: match[2].trim(), after: match[3].trim() };
+  }
+  const words = title.trim().split(/\s+/);
+  if (words.length > 2) {
+    return {
+      before: words.slice(0, -2).join(" "),
+      accent: words.slice(-2).join(" "),
+      after: "",
+    };
+  }
+  return { before: title, accent: "", after: "" };
+}
 
 function Hero({ content }) {
-  const slides = content.heroSlides;
+  const slides = content.heroSlides?.length
+    ? content.heroSlides
+    : [{ src: "/assets/hero-carousel/hero-01.jpeg", fit: "cover", position: "center center" }];
   const slideCount = slides.length;
   const currentFallback = "/assets/hero-carousel/hero-01.jpeg";
-  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false);
+  const [prevIndex, setPrevIndex] = useState(-1);
+  const [isChanging, setIsChanging] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false
+  );
   const saveData = navigator.connection?.saveData;
   const isSlowConnection = ['slow-2g', '2g'].includes(navigator.connection?.effectiveType);
-
-  // Detect screen size for mobile adjustments
-  useEffect(() => {
-    const checkScreenSize = () => {
-      const width = window.innerWidth;
-      setIsMobile(width < 768);
-    };
-    window.addEventListener('resize', checkScreenSize);
-    return () => window.removeEventListener('resize', checkScreenSize);
-  }, []);
 
   useEffect(() => {
     if (!window.matchMedia) return;
@@ -32,123 +82,101 @@ function Hero({ content }) {
     const handler = (event) => setPrefersReducedMotion(event.matches);
     if (mediaQuery.addEventListener) {
       mediaQuery.addEventListener('change', handler);
-    } else {
-      mediaQuery.addListener(handler);
+      return () => mediaQuery.removeEventListener('change', handler);
     }
-    return () => {
-      if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', handler);
-      } else {
-        mediaQuery.removeListener(handler);
-      }
-    };
+    mediaQuery.addListener(handler);
+    return () => mediaQuery.removeListener(handler);
   }, []);
 
   const shouldAnimate = !prefersReducedMotion && !saveData && !isSlowConnection;
   const visibleIndex = currentIndex % Math.max(1, slideCount);
-  const nextIndex = (visibleIndex + 1) % Math.max(1, slideCount);
-  const fallbackSlide = { src: currentFallback, fit: "cover", position: "center center" };
-  const slide = slides[visibleIndex] ?? fallbackSlide;
-  const nextSlide = slides[nextIndex] ?? fallbackSlide;
 
   useEffect(() => {
     if (!shouldAnimate || slideCount < 2) return;
-    let transitionTimeout;
-    const intervalTimeout = setTimeout(() => {
-      setIsTransitioning(true);
-      transitionTimeout = setTimeout(() => {
-        setCurrentIndex(nextIndex);
-        setIsTransitioning(false);
-      }, TRANSITION_MS);
+    let swapTimer;
+    const timer = window.setTimeout(() => {
+      setIsChanging(true);
+      swapTimer = window.setTimeout(() => {
+        setPrevIndex(visibleIndex);
+        setCurrentIndex((visibleIndex + 1) % slideCount);
+        setIsChanging(false);
+      }, TEXT_SWAP_MS);
     }, INTERVAL_MS);
-
     return () => {
-      clearTimeout(intervalTimeout);
-      if (transitionTimeout) clearTimeout(transitionTimeout);
+      window.clearTimeout(timer);
+      if (swapTimer) window.clearTimeout(swapTimer);
     };
-  }, [nextIndex, shouldAnimate, slideCount]);
+  }, [visibleIndex, shouldAnimate, slideCount]);
 
-  // CSS custom properties for responsive values
-  const parallaxIntensity = isMobile ? 0.5 : 1;
+  const currentSlide = slides[visibleIndex] || slides[0];
+  const storyFallback = SLIDE_STORIES[visibleIndex % SLIDE_STORIES.length];
+
+  const slideTagline = currentSlide.tagline || (visibleIndex === 0 && content.heroIntro ? content.heroIntro : storyFallback.tagline);
+  const slideTitle = currentSlide.title || (visibleIndex === 0 && content.heroTitle ? content.heroTitle : storyFallback.title);
+  const slideButtonText = currentSlide.buttonText || storyFallback.buttonText;
+  const slideButtonTo = currentSlide.buttonTo || storyFallback.buttonTo;
+  const slideButtonIcon = currentSlide.buttonIcon || storyFallback.buttonIcon;
+
+  const { before, accent, after } = splitAccentTitle(slideTitle);
 
   return (
-    <section
-      className="hero-section text-white d-flex align-items-center"
-      style={{
-        position: 'relative',
-        minHeight: '100vh',
-        overflow: 'hidden',
-        '--parallax-intensity': parallaxIntensity,
-        paddingTop: isMobile ? '0px' : '90px', // 0 on mobile, 90px on desktop to account for navbar
-      }}
-    >
-      <div
-        className="hero-bg-fade"
-        style={{
-          position: 'absolute',
-          top: '0',
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: -1,
-        }}
-      >
-        <SiteImage
-          source={slide.src}
-          fallback={currentFallback}
-          alt="Hero background"
-          aria-hidden="true"
-          decoding="async"
-          fetchPriority="high"
-          loading="eager"
-          width="1920"
-          height="1080"
-          sizes="100vw"
-          className={`hero-carousel-img ${!isTransitioning ? 'active' : ''}`}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: slide.fit,
-            objectPosition: slide.position,
-          }}
-        />
-        <SiteImage
-          source={nextSlide.src}
-          fallback={currentFallback}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          fetchPriority="auto"
-          loading="lazy"
-          width="1920"
-          height="1080"
-          sizes="100vw"
-          className={`hero-carousel-img ${isTransitioning ? 'active' : ''}`}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: nextSlide.fit,
-            objectPosition: nextSlide.position,
-          }}
-        />
+    <section className={`az-hero ${shouldAnimate ? 'has-motion' : ''}`}>
+      <div className="az-hero-slides" aria-hidden="true">
+        {slides.map((item, idx) => {
+          const isActive = idx === visibleIndex;
+          const isPrevious = idx === prevIndex && !isActive;
+          return (
+            <div
+              key={`${item.src}-${idx}`}
+              className={`az-hero-slide ${isActive ? 'is-active' : ''} ${isPrevious ? 'is-previous' : ''}`}
+            >
+              <SiteImage
+                source={item.src}
+                fallback={currentFallback}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                fetchPriority={idx === 0 ? "high" : "auto"}
+                loading={idx <= 1 ? "eager" : "lazy"}
+                width="1920"
+                height="1080"
+                sizes="100vw"
+                className="az-hero-slide-img"
+                style={{
+                  objectFit: item.fit === "contain" ? "contain" : "cover",
+                  objectPosition: item.position || "center center",
+                }}
+              />
+            </div>
+          );
+        })}
       </div>
-      <div className="container text-center" style={{ position: 'relative', zIndex: 1 }}>
-        <h1
-          className="fw-bold text-danger display-5 fade-up"
-          style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,0,0.8), 0 0 20px rgba(255,255,0,0.6)' }}
-        >
-          {content.heroTitle}
-        </h1>
-        <p
-          className="mt-3 text-center fs-3 fw-semibold fade-up delay-1"
-          style={{ textShadow: '2px 2px 4px yellow'}}
-        >
-          {content.heroIntro}
-        </p>
-        <div className="mt-4 fade-up delay-2">
-          <Link to="/donate" className="btn btn-success px-4 me-3 mb-2 rounded-pill fw-bold">
-            <i className="bi bi-heart-fill me-2"></i>DONATE NOW
-          </Link>
+
+      <div className="az-hero-shade" aria-hidden="true" />
+
+      <div className="container az-hero-container">
+        <div className={`az-hero-copy ${isChanging ? 'is-changing' : ''}`}>
+          {slideTagline && (
+            <p className="az-hero-tagline">{slideTagline}</p>
+          )}
+
+          <h1 className="az-hero-title">
+            {before}
+            {accent && (
+              <>
+                {' '}
+                <em className="az-hero-title-accent">{accent}</em>
+              </>
+            )}
+            {after && ` ${after}`}
+          </h1>
+
+          <div className="az-hero-actions">
+            <Link to={slideButtonTo} className="az-hero-donate-btn">
+              <i className={`bi ${slideButtonIcon}`} aria-hidden="true"></i>
+              <span>{slideButtonText}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

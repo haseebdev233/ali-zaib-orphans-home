@@ -39,7 +39,7 @@
           ".validate": "newData.val() === 'home' || newData.val() === 'about' || newData.val() === 'programs' || newData.val() === 'gallery' || newData.val() === 'donate' || newData.val() === 'volunteer' || newData.val() === 'campus-ambassador' || newData.val() === 'contact' || newData.val() === 'privacy' || newData.val() === 'terms' || newData.val() === 'sponsor-an-orphan' || newData.val() === 'support-us'"
         },
         "image": {
-          ".validate": "newData.isString() && newData.val().length <= 600000 && newData.val().length >= 30 && newData.val().beginsWith('data:image/webp;base64,')"
+          ".validate": "newData.isString() && newData.val().length >= 30 && ((newData.val().beginsWith('data:image/webp;base64,') && newData.val().length <= 600000) || ((newData.val().beginsWith('data:video/mp4;base64,') || newData.val().beginsWith('data:video/webm;base64,') || newData.val().beginsWith('data:video/quicktime;base64,')) && newData.val().length <= 14000000))"
         },
         "$other": {
           ".validate": "false"

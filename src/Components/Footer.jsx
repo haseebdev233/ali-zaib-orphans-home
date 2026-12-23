@@ -166,6 +166,17 @@ D 30 Masjid Al-Amin Street Khawaja Islam Road Shadman Colony Faisalabad Pakistan
           <div className="col-md-6 text-center text-md-start mb-3 mb-md-0">
             <p className="mb-0 text-white-50">
               &copy; {currentYear} <span className="text-success fw-bold">ALI-ZAIB</span>. All rights reserved.
+              <span className="d-block d-md-inline ms-md-2">
+                A project by{' '}
+                <a
+                  href="https://www.alizaibfoundation.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-success text-decoration-none hover-green"
+                >
+                  www.alizaibfoundation.org
+                </a>
+              </span>
             </p>
           </div>
           <div className="col-md-6 text-center text-md-end">

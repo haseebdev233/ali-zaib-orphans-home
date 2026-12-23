@@ -8,8 +8,8 @@ function loadImage(id) {
   if (!images.has(id)) {
     images.set(id, get(ref(db, `siteMedia/${id}`)).then((snapshot) => {
       const value = snapshot.child('image').val();
-      if (typeof value !== 'string' || !value.startsWith('data:image/webp;base64,')) {
-        throw new Error('Image unavailable');
+      if (typeof value !== 'string' || (!value.startsWith('data:image/webp;base64,') && !value.startsWith('data:video/'))) {
+        throw new Error('Media unavailable');
       }
       return value;
     }).catch((error) => {

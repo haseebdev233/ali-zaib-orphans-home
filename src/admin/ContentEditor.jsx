@@ -1,7 +1,68 @@
 import { useRef, useState } from 'react';
 import SiteImage from '../Components/SiteImage';
 import { decodePageContent, usePageRecord } from '../data/usePageContent';
-import { createMediaId, imageAccept, prepareSiteImage, publishPage } from './publishing';
+import { createMediaId, imageAccept, prepareSiteImage, prepareSiteVideo, publishPage, videoAccept } from './publishing';
+import { useImageSource } from '../data/useImageSource';
+
+function VideoField({ field, value, onChange, pending, setPreparing, onError }) {
+  const pendingPreview = value && typeof value === 'string' && value.startsWith('media:')
+    ? pending.get(value.slice(6))
+    : null;
+  const resolved = useImageSource(pendingPreview ? '' : value, '');
+  const preview = pendingPreview || resolved || '';
+  const isDataVideo = typeof preview === 'string' && preview.startsWith('data:video/');
+  const isRemoteOrLocalVideo = typeof preview === 'string' && /^(https?:\/\/|\/)/.test(preview) && !/(youtube\.com|youtu\.be)/i.test(preview);
+  const urlValue = typeof value === 'string' && value.startsWith('media:') ? '' : (value || '');
+
+  async function choose(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setPreparing((count) => count + 1);
+    onError('');
+    try {
+      const videoDataUrl = await prepareSiteVideo(file);
+      const id = createMediaId();
+      pending.set(id, videoDataUrl);
+      onChange(`media:${id}`);
+    } catch (error) {
+      onError(error.message);
+    } finally {
+      setPreparing((count) => count - 1);
+    }
+  }
+
+  return (
+    <div className="admin-video-field mb-3">
+      {(isDataVideo || isRemoteOrLocalVideo) && (
+        <video
+          src={preview}
+          controls
+          muted
+          preload="metadata"
+          className="admin-video-preview"
+          style={{ width: '180px', maxHeight: '110px', borderRadius: '6px', border: '1px solid #dce6e0', background: '#000', marginBottom: '0.5rem', display: 'block' }}
+        />
+      )}
+      <label className="admin-field">
+        <span>{field.label} (Upload MP4 / WebM / MOV, max 10 MB)</span>
+        <input className="form-control form-control-sm" type="file" accept={videoAccept} onChange={choose} />
+      </label>
+      <label className="admin-field">
+        <span>Or paste a Video URL (direct MP4/WebM or YouTube link)</span>
+        <input
+          className="form-control form-control-sm"
+          type="text"
+          placeholder="https://... or /assets/videos/..."
+          value={urlValue}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+      {field.required && !value && <small className="text-muted">Upload a video file or enter a video URL before publishing.</small>}
+    </div>
+  );
+}
 
 function ImageField({ field, value, onChange, pending, setPreparing, onError }) {
   async function choose(event) {
@@ -91,6 +152,9 @@ function EditorFields({ fields, values, onChange, tools }) {
 
     if (field.type === 'image') {
       return <ImageField key={field.key} field={field} value={value} onChange={change} {...tools} />;
+    }
+    if (field.type === 'video') {
+      return <VideoField key={field.key} field={field} value={value} onChange={change} {...tools} />;
     }
     if (field.type === 'list') {
       return <ListEditor key={field.key} field={field} value={value} onChange={change} tools={tools} />;
@@ -201,7 +265,7 @@ export default function ContentEditor({ page, definition }) {
         <div className="d-flex flex-wrap align-items-center gap-2">
           <button type="submit" className="btn btn-success" disabled={!draft || busy || Boolean(preparing) || changedElsewhere}>{busy ? 'Publishing…' : 'Publish changes'}</button>
           <button type="button" className="btn btn-outline-secondary" disabled={!draft || busy || Boolean(preparing)} onClick={discard}>Discard draft</button>
-          {preparing > 0 && <small role="status">Preparing image…</small>}
+          {preparing > 0 && <small role="status">Preparing media…</small>}
         </div>
       </div>
     </form>

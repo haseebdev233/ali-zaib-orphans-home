@@ -7,6 +7,7 @@ import {
 const text = (key, label, max = 300) => ({ key, label, max, required: true });
 const body = (key, label, max = 4000, rows = 4) => ({ ...text(key, label, max), rows, type: 'textarea' });
 const photo = (key, label) => ({ key, label, type: 'image', required: true });
+const video = (key, label) => ({ key, label, type: 'video', required: true });
 const list = (key, label, itemLabel, fields, initial, min) => ({ key, label, itemLabel, fields, initial, min, type: 'list' });
 const intro = [text('title', 'Page title'), body('intro', 'Introduction')];
 const hero = [...intro, photo('heroImage', 'Banner image')];
@@ -71,8 +72,16 @@ export const pages = {
       text('title', 'Page title'),
       list('sections', 'Gallery albums', 'album', [
         text('title', 'Album name'),
-        list('media', 'Photos and videos', 'photo', [
-          text('alt', 'Description'), { ...photo('src', 'Photo'), show: (item) => item.type === 'image' },
+        list('media', 'Photos and videos', 'item', [
+          {
+            key: 'type',
+            label: 'Media type',
+            type: 'select',
+            options: [['image', 'Photo'], ['video', 'Video']],
+          },
+          text('alt', 'Description'),
+          { ...photo('src', 'Photo'), show: (item) => item.type !== 'video' },
+          { ...video('src', 'Video'), show: (item) => item.type === 'video' },
         ], { type: 'image' }),
       ], { media: [] }),
     ],

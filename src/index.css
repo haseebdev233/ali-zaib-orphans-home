@@ -1,6 +1,40 @@
 
 
 /* ============================= */
+/* HONEYDEW PREMIUM THEME */
+/* ============================= */
+
+:root {
+  --az-honeydew: #f0fff0;
+  --az-honeydew-soft: #e6f7e8;
+  --az-honeydew-card: #f7fff7;
+  --az-honeydew-border: #d3ead6;
+}
+
+html,
+body {
+  background-color: var(--az-honeydew);
+}
+
+.bg-white:not(.bg-opacity-25):not(.bg-opacity-50):not(.bg-opacity-75) {
+  background-color: var(--az-honeydew) !important;
+}
+
+.bg-light {
+  background-color: var(--az-honeydew-soft) !important;
+}
+
+.card {
+  background-color: var(--az-honeydew-card);
+  border-color: var(--az-honeydew-border);
+}
+
+.modal-content {
+  background-color: var(--az-honeydew-card);
+  border-color: var(--az-honeydew-border);
+}
+
+/* ============================= */
 /* CUSTOM SCROLLBAR */
 /* ============================= */
 
@@ -10,7 +44,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--az-honeydew-soft);
   border-radius: 10px;
 }
 

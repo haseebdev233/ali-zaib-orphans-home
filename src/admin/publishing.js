@@ -4,6 +4,29 @@ import { db } from '../firebase';
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 export const imageAccept = imageTypes.join(',');
 
+const videoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+export const videoAccept = videoTypes.join(',');
+
+export async function prepareSiteVideo(file) {
+  if (!videoTypes.includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+    throw new Error('Choose an MP4, WebM, or MOV video up to 10 MB.');
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result === 'string' && result.startsWith('data:video/')) {
+        resolve(result);
+      } else {
+        reject(new Error('This video could not be read.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('This video could not be read.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export async function prepareSiteImage(file) {
   if (!imageTypes.includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
     throw new Error('Choose a JPG, PNG or WebP image up to 10 MB.');
@@ -61,7 +84,7 @@ export async function publishPage(page, record, values, defaults, pendingMedia) 
   for (const id of Object.keys(record?.images || {})) {
     if (!images[id]) writes[`siteMedia/${id}`] = null;
   }
-  if (mediaSize > 12 * 1024 * 1024) throw new Error('Publish these images in smaller batches.');
+  if (mediaSize > 20 * 1024 * 1024) throw new Error('Publish these files in smaller batches.');
 
   await update(ref(db), writes);
 }

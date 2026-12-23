@@ -7,6 +7,7 @@ import HadithHeadline from "./Components/HadithHeadline";
 import Footer from "./Components/Footer";
 import Loader from "./Components/Loader";
 import ScrollToTop from "./Components/ScrollToTop";
+import IntroVideoPopup from "./Components/IntroVideoPopup";
 
 
 // Lazy load page components for code splitting
@@ -26,20 +27,23 @@ const SupportUs = lazy(() => import("./pages/SupportUs"));
 const Admin = lazy(() => import("./admin/Admin"));
 
 function PublicLayout() {
-  const isDonationPage = useLocation().pathname.replace(/\/$/, '') === '/donate';
+  const pathname = useLocation().pathname.replace(/\/$/, '');
+  const isDonationPage = pathname === '/donate';
+  const isHomePage = pathname === '' || pathname === '/';
   return (
     <>
       <TopBar />
       <HadithHeadline />
       <Navbar />
 
-      <div style={{ marginTop: "120px" }}>
+      <div style={{ marginTop: isHomePage ? "0px" : "120px" }}>
         <Suspense fallback={<Loader />}>
           <Outlet />
         </Suspense>
       </div>
 
       <Footer />
+      <IntroVideoPopup />
 
       {!isDonationPage && (
         <>
