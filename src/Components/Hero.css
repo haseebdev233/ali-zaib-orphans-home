@@ -201,8 +201,8 @@
     height: 100svh;
     min-height: 520px;
     max-height: 100svh;
-    padding: 155px 0 40px;
-    align-items: flex-end;
+    padding: 150px 0 76px;
+    align-items: center;
   }
 
   .az-hero-slide-img {
@@ -214,37 +214,48 @@
     background:
       linear-gradient(
         180deg,
-        rgba(12, 18, 16, 0.58) 0%,
-        rgba(12, 18, 16, 0.52) 45%,
-        rgba(12, 18, 16, 0.88) 100%
+        rgba(12, 18, 16, 0.56) 0%,
+        rgba(12, 18, 16, 0.62) 50%,
+        rgba(12, 18, 16, 0.78) 100%
       );
   }
 
   .az-hero-copy {
     max-width: 100%;
-    padding-inline: 4px;
+    padding-inline: 8px;
+    text-align: center;
   }
 
   .az-hero-tagline {
     font-size: 0.95rem;
-    margin-bottom: 14px;
+    margin: 0 auto 14px;
+    text-align: center !important;
   }
 
   .az-hero-tagline::after {
     height: 2px;
-    margin-top: 10px;
+    margin: 10px auto 0;
   }
 
   .az-hero-title {
     font-size: clamp(1.7rem, 7.4vw, 2.55rem);
     margin-bottom: 22px;
+    text-align: center !important;
+  }
+
+  .az-hero-title-accent {
+    text-align: center !important;
+  }
+
+  .az-hero-actions {
+    justify-content: center;
   }
 
   .az-hero-donate-btn {
-    min-width: 170px;
+    min-width: 185px;
     min-height: 48px;
-    padding: 12px 22px;
-    font-size: 0.84rem;
+    padding: 12px 24px;
+    font-size: 0.85rem;
   }
 }
 
